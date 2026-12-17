@@ -15,9 +15,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Android SDK Build Tools and Build APK
+      - name: Build APK
         run: |
           docker run --rm \
+            --user 1000:1000 \
+            -e HOME=/home/user \
             -v "${{ github.workspace }}":/home/user/hostcwd \
             -w /home/user/hostcwd \
             --entrypoint /bin/bash \
@@ -25,17 +27,17 @@ jobs:
             -lc '
               set -e
 
-              SDK="$HOME/.buildozer/android/platform/android-sdk"
+              SDK=/home/user/.buildozer/android/platform/android-sdk
               SDKMANAGER="$SDK/tools/bin/sdkmanager"
 
-              yes | "$SDKMANAGER" --sdk_root="$SDK" --licenses || true
+              test -x "$SDKMANAGER"
 
-              yes | "$SDKMANAGER" --sdk_root="$SDK" \
+              yes | "$SDKMANAGER" --sdk_root="$SDK" --licenses
+
+              "$SDKMANAGER" --sdk_root="$SDK" \
                 "platform-tools" \
                 "platforms;android-33" \
                 "build-tools;35.0.0"
-
-              test -x "$SDK/build-tools/35.0.0/aidl"
 
               sed -i "/^\[buildozer\]/i android.skip_update = True" buildozer.spec
 
