@@ -1,0 +1,255 @@
+ScreenManager:
+    MainScreen:
+    SettingsScreen:
+    ChatScreen:
+
+<MainScreen@Screen>:
+    name: "main"
+    BoxLayout:
+        orientation: "vertical"
+        padding: dp(12)
+        spacing: dp(8)
+
+        BoxLayout:
+            size_hint_y: None
+            height: dp(40)
+            Label:
+                text: "Ibrar Assistant — Bug Checker"
+                font_size: "16sp"
+                bold: True
+            Button:
+                text: "Chat"
+                size_hint_x: None
+                width: dp(80)
+                on_release: app.root.current = "chat"
+            Button:
+                text: "Settings"
+                size_hint_x: None
+                width: dp(90)
+                on_release: app.root.current = "settings"
+
+        BoxLayout:
+            size_hint_y: None
+            height: dp(44)
+            spacing: dp(6)
+            Button:
+                text: "Open .py file"
+                on_release: app.pick_file()
+            Button:
+                text: "Check (static)"
+                on_release: app.run_static_check()
+            Button:
+                text: "AI Review"
+                on_release: app.run_ai_review()
+
+        ScrollView:
+            TextInput:
+                id: code_input
+                text: app.code_text
+                on_text: app.code_text = self.text
+                font_name: "RobotoMono-Regular"
+                size_hint_y: None
+                height: max(self.minimum_height, dp(260))
+
+        Label:
+            text: app.status_text
+            size_hint_y: None
+            height: dp(60)
+            text_size: self.width, None
+
+        ScrollView:
+            size_hint_y: 0.35
+            Label:
+                id: results_label
+                text: app.results_text
+                size_hint_y: None
+                height: self.texture_size[1]
+                text_size: self.width, None
+                halign: "left"
+                valign: "top"
+
+        BoxLayout:
+            size_hint_y: None
+            height: dp(44)
+            spacing: dp(6)
+            Button:
+                text: "Apply AI fix"
+                disabled: not app.has_pending_fix
+                on_release: app.apply_fix()
+            Button:
+                text: "Save file"
+                on_release: app.save_file()
+            Button:
+                text: "🔊 Read aloud"
+                on_release: app.read_aloud()
+            Button:
+                text: "⏹ Stop"
+                size_hint_x: None
+                width: dp(70)
+                on_release: app.stop_speaking()
+
+
+<ChatScreen@Screen>:
+    name: "chat"
+    BoxLayout:
+        orientation: "vertical"
+        padding: dp(12)
+        spacing: dp(8)
+
+        BoxLayout:
+            size_hint_y: None
+            height: dp(40)
+            Label:
+                text: "Ibrar Assistant — Chat"
+                font_size: "16sp"
+                bold: True
+            Button:
+                text: "Back"
+                size_hint_x: None
+                width: dp(80)
+                on_release: app.root.current = "main"
+
+        ScrollView:
+            id: chat_scroll
+            Label:
+                id: chat_log
+                text: app.chat_log_text
+                size_hint_y: None
+                height: self.texture_size[1]
+                text_size: self.width, None
+                halign: "left"
+                valign: "top"
+                padding: dp(6), dp(6)
+
+        Label:
+            text: app.chat_status_text
+            size_hint_y: None
+            height: dp(26)
+            text_size: self.width, None
+            font_size: "12sp"
+            color: 0.6, 0.6, 0.6, 1
+
+        BoxLayout:
+            size_hint_y: None
+            height: dp(48)
+            spacing: dp(6)
+            TextInput:
+                id: chat_input
+                hint_text: "Type a message, or tap 🎤 to speak…"
+                multiline: False
+                text: app.chat_input_text
+                on_text: app.chat_input_text = self.text
+                on_text_validate: app.send_chat_message()
+            Button:
+                text: "🎤"
+                size_hint_x: None
+                width: dp(50)
+                on_release: app.start_voice_input()
+            Button:
+                text: "Send"
+                size_hint_x: None
+                width: dp(70)
+                on_release: app.send_chat_message()
+
+        BoxLayout:
+            size_hint_y: None
+            height: dp(40)
+            spacing: dp(6)
+            CheckBox:
+                id: auto_speak_box
+                size_hint_x: None
+                width: dp(40)
+                active: app.auto_speak_replies
+                on_active: app.set_auto_speak(self.active)
+            Label:
+                text: "Speak replies aloud automatically"
+                size_hint_x: 0.7
+            Button:
+                text: "⏹ Stop"
+                size_hint_x: None
+                width: dp(70)
+                on_release: app.stop_speaking()
+
+
+<SettingsScreen@Screen>:
+    name: "settings"
+    BoxLayout:
+        orientation: "vertical"
+        padding: dp(16)
+        spacing: dp(8)
+
+        Label:
+            text: "AI Providers"
+            font_size: "16sp"
+            bold: True
+            size_hint_y: None
+            height: dp(28)
+
+        Label:
+            text: "Add every provider you have a key for — if the active one fails or hits its limit, the app tries the next one automatically."
+            size_hint_y: None
+            height: dp(50)
+            font_size: "12sp"
+            text_size: self.width, None
+
+        ScrollView:
+            size_hint_y: 0.35
+            BoxLayout:
+                id: provider_list_box
+                orientation: "vertical"
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(4)
+
+        Label:
+            text: "Add a provider"
+            bold: True
+            size_hint_y: None
+            height: dp(26)
+
+        Spinner:
+            id: style_spinner
+            text: "openai"
+            values: ["openai", "anthropic", "gemini"]
+            size_hint_y: None
+            height: dp(40)
+
+        TextInput:
+            id: label_input
+            hint_text: "Label (e.g. 'OpenAI free key')"
+            size_hint_y: None
+            height: dp(40)
+            multiline: False
+
+        TextInput:
+            id: base_url_input
+            hint_text: "Base URL (e.g. https://api.openai.com/v1)"
+            size_hint_y: None
+            height: dp(40)
+            multiline: False
+
+        TextInput:
+            id: api_key_input
+            hint_text: "API key"
+            password: True
+            size_hint_y: None
+            height: dp(40)
+            multiline: False
+
+        TextInput:
+            id: model_input
+            hint_text: "Model (e.g. gpt-4o-mini)"
+            size_hint_y: None
+            height: dp(40)
+            multiline: False
+
+        BoxLayout:
+            size_hint_y: None
+            height: dp(44)
+            spacing: dp(6)
+            Button:
+                text: "Add provider"
+                on_release: app.add_provider_from_form(style_spinner.text, label_input.text, base_url_input.text, api_key_input.text, model_input.text)
+            Button:
+                text: "Back"
+                on_release: app.root.current = "main"
