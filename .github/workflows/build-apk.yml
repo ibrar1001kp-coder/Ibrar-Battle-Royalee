@@ -1,3 +1,4 @@
+
 name: Build Nerma AI APK
 
 on:
@@ -80,32 +81,45 @@ jobs:
           chmod +x "$SDKMANAGER"
 
           mkdir -p "$SDK/tools/bin"
-
           ln -sf "$SDKMANAGER" "$SDK/tools/bin/sdkmanager"
 
           echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
           echo "$SDK/platform-tools" >> "$GITHUB_PATH"
           echo "$SDK/tools/bin" >> "$GITHUB_PATH"
 
-          echo "Accepting Android SDK licenses..."
-
           yes | "$SDKMANAGER" --sdk_root="$SDK" --licenses || true
-
-          echo "Installing Android SDK packages..."
 
           "$SDKMANAGER" --sdk_root="$SDK" \
             "platform-tools" \
-            "platforms;android-33" \
-            "build-tools;33.0.2"
+            "platforms;android-34" \
+            "build-tools;34.0.0"
 
-          echo "Verifying Android SDK..."
+          test -x "$SDK/build-tools/34.0.0/aidl"
 
-          test -x "$SDK/build-tools/33.0.2/aidl"
+      - name: Prepare Project Assets
+        shell: bash
+        run: |
+          set -e
+
+          if [ ! -f nerma_logo.png ]; then
+            if [ -f "nerma_logo (1).png" ]; then
+              cp "nerma_logo (1).png" nerma_logo.png
+            else
+              echo "ERROR: Nerma AI logo not found."
+              find . -maxdepth 2 -type f -iname "*.png"
+              exit 1
+            fi
+          fi
+
+          test -f main.py
+          test -f buildozer.spec
+          test -f p4a_hook.py
+          test -s nerma_logo.png
+
+          echo "Project files verified."
 
       - name: Verify Project
         run: |
-          test -f main.py
-          test -f buildozer.spec
           java -version
           python --version
           "$ANDROIDSDK/tools/bin/sdkmanager" --version
