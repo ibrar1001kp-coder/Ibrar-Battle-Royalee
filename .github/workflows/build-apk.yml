@@ -1,4 +1,3 @@
-
 name: Build Nerma AI APK
 
 on:
@@ -26,13 +25,13 @@ jobs:
       - name: Install System Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y \
-            git zip unzip curl \
-            openjdk-17-jdk \
-            python3-pip python3-venv \
-            python3-setuptools python3-wheel \
-            build-essential autoconf automake libtool pkg-config \
-            zlib1g-dev libncurses-dev libtinfo6 \
+          sudo apt-get install -y \\
+            git zip unzip curl \\
+            openjdk-17-jdk \\
+            python3-pip python3-venv \\
+            python3-setuptools python3-wheel \\
+            build-essential autoconf automake libtool pkg-config \\
+            zlib1g-dev libncurses-dev libtinfo6 \\
             cmake libffi-dev libssl-dev
 
       - name: Setup Python
@@ -56,51 +55,31 @@ jobs:
         shell: bash
         run: |
           set -e
-
           SDK="$ANDROIDSDK"
           mkdir -p "$SDK"
-
           if [ ! -x "$SDK/cmdline-tools/latest/bin/sdkmanager" ]; then
             mkdir -p "$SDK/cmdline-tools"
-
-            curl -fsSL \
-              https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip \
-              -o /tmp/android-tools.zip
-
+            curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/android-tools.zip
             mkdir -p /tmp/android-cmdline
             unzip -q /tmp/android-tools.zip -d /tmp/android-cmdline
-
             mkdir -p "$SDK/cmdline-tools/latest"
-
-            cp -r /tmp/android-cmdline/cmdline-tools/* \
-              "$SDK/cmdline-tools/latest/"
+            cp -r /tmp/android-cmdline/cmdline-tools/* "$SDK/cmdline-tools/latest/"
           fi
-
           SDKMANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
-
           chmod +x "$SDKMANAGER"
-
           mkdir -p "$SDK/tools/bin"
           ln -sf "$SDKMANAGER" "$SDK/tools/bin/sdkmanager"
-
           echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
           echo "$SDK/platform-tools" >> "$GITHUB_PATH"
           echo "$SDK/tools/bin" >> "$GITHUB_PATH"
-
           yes | "$SDKMANAGER" --sdk_root="$SDK" --licenses || true
-
-          "$SDKMANAGER" --sdk_root="$SDK" \
-            "platform-tools" \
-            "platforms;android-34" \
-            "build-tools;34.0.0"
-
+          "$SDKMANAGER" --sdk_root="$SDK" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
           test -x "$SDK/build-tools/34.0.0/aidl"
 
       - name: Prepare Project Assets
         shell: bash
         run: |
           set -e
-
           if [ ! -f nerma_logo.png ]; then
             if [ -f "nerma_logo (1).png" ]; then
               cp "nerma_logo (1).png" nerma_logo.png
@@ -110,12 +89,10 @@ jobs:
               exit 1
             fi
           fi
-
           test -f main.py
           test -f buildozer.spec
           test -f p4a_hook.py
           test -s nerma_logo.png
-
           echo "Project files verified."
 
       - name: Verify Project
@@ -125,8 +102,7 @@ jobs:
           "$ANDROIDSDK/tools/bin/sdkmanager" --version
 
       - name: Build APK
-        run: |
-          buildozer -v android debug
+        run: buildozer -v android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
